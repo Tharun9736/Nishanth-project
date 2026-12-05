@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scholarship form - Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body th:classappend="${session.role == 'ADMIN'} ? 'theme-admin' : 'theme-user'">
+
+<div th:replace="~{fragments :: appbar}"></div>
+
+<main class="page wide">
+    <p class="crumb"><a th:href="@{/admin/scholarships}">&larr; Back to scholarships</a></p>
+    <div class="page-head">
+        <div>
+            <h1 th:text="${isNew} ? 'Add scholarship' : 'Edit scholarship'">Add scholarship</h1>
+            <p class="muted">Fields marked <span class="req">*</span> are required. Add anything extra in the custom fields at the bottom.</p>
+        </div>
+    </div>
+    <div th:replace="~{fragments :: adminnav('scholarships')}"></div>
+
+    <form class="sform" id="sform"
+          th:action="${isNew} ? @{/admin/scholarships} : @{/admin/scholarships/{id}(id=${s.id})}" method="post">
+        <input type="hidden" name="_csrf" th:value="${session.csrf}">
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+
+        <section class="fsec core">
+            <header><span class="step">1</span><div><h2>Basic details</h2><p>Required</p></div></header>
+            <div class="fbody">
+                <label for="name">Scholarship name <span class="req">*</span></label>
+                <input id="name" name="name" type="text" maxlength="200" required placeholder="For example: Post Matric Scholarship" th:value="${s.name}">
+
+                <div class="two-col">
+                    <div>
+                        <label for="type">Type <span class="req">*</span></label>
+                        <input id="type" name="type" type="text" list="types" maxlength="100" required placeholder="Pick or type" th:value="${s.type}">
+                        <datalist id="types">
+                            <option value="Merit based"></option>
+                            <option value="Need based"></option>
+                            <option value="Government"></option>
+                            <option value="Minority"></option>
+                            <option value="Girls and women"></option>
+                            <option value="SC / ST / OBC"></option>
+                            <option value="Sports"></option>
+                            <option value="Disability"></option>
+                            <option value="Private or company"></option>
+                        </datalist>
+                    </div>
+                    <div>
+                        <label for="lastDate">Last date <span class="req">*</span></label>
+                        <input id="lastDate" name="lastDate" type="date" required th:value="${s.lastDate}">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="fsec docs">
+            <header><span class="step">2</span><div><h2>Eligibility, documents and how to apply</h2><p>Required</p></div></header>
+            <div class="fbody">
+                <label for="eligibility">Eligibility <span class="req">*</span></label>
+                <textarea id="eligibility" name="eligibility" rows="4" maxlength="4000" required placeholder="Who can apply? One point per line." th:text="${s.eligibility}"></textarea>
+
+                <label for="documents">Documents required <span class="req">*</span></label>
+                <div class="docpick" id="docpick">
+                    <span class="hint">Tick the common ones, or type your own below:</span>
+                    <label><input type="checkbox" value="Aadhaar card"> Aadhaar card</label>
+                    <label><input type="checkbox" value="PAN card"> PAN card</label>
+                    <label><input type="checkbox" value="Income certificate"> Income certificate</label>
+                    <label><input type="checkbox" value="Caste certificate"> Caste certificate</label>
+                    <label><input type="checkbox" value="Previous year marksheet"> Marksheet</label>
+                    <label><input type="checkbox" value="Bank passbook copy"> Bank passbook</label>
+                    <label><input type="checkbox" value="Passport size photo"> Photo</label>
+                    <label><input type="checkbox" value="Signature"> Signature</label>
+                </div>
+                <textarea id="documents" name="documents" rows="5" maxlength="4000" required placeholder="One document per line." th:text="${s.documents}"></textarea>
+
+                <label for="howToApply">How to apply <span class="req">*</span></label>
+                <textarea id="howToApply" name="howToApply" rows="4" maxlength="4000" required placeholder="Steps to apply. One step per line." th:text="${s.howToApply}"></textarea>
+            </div>
+        </section>
+
+        <section class="fsec custom">
+            <header><span class="step">3</span><div><h2>Custom fields</h2><p>Optional. Add any extra detail students should see.</p></div></header>
+            <div class="fbody">
+                <div class="chips">
+                    <span class="hint">Quick add:</span>
+                    <button type="button" class="chip" onclick="addRow('Award amount','')">+ Award amount</button>
+                    <button type="button" class="chip" onclick="addRow('Income limit','')">+ Income limit</button>
+                    <button type="button" class="chip" onclick="addRow('Age limit','')">+ Age limit</button>
+                    <button type="button" class="chip" onclick="addRow('Education level','')">+ Education level</button>
+                    <button type="button" class="chip" onclick="addRow('Category','')">+ Category</button>
+                    <button type="button" class="chip" onclick="addRow('Number of awards','')">+ Number of awards</button>
+                </div>
+
+                <div id="fields">
+                    <div class="frow" th:each="f : ${rows}">
+                        <input type="text" name="fieldLabel" maxlength="100" placeholder="Field name" th:value="${f.label}">
+                        <input type="text" name="fieldValue" maxlength="1000" placeholder="Value" th:value="${f.value}">
+                        <button type="button" class="btn btn-sm" onclick="this.parentNode.remove()">Remove</button>
+                    </div>
+                </div>
+                <button type="button" class="btn" onclick="addRow('','')">+ Add custom field</button>
+            </div>
+        </section>
+
+        <div class="form-actions bar">
+            <button type="submit" class="btn btn-primary big" th:text="${isNew} ? 'Create scholarship' : 'Save changes'">Save</button>
+            <a class="btn big-ghost" th:href="@{/admin/scholarships}">Cancel</a>
+        </div>
+    </form>
+</main>
+
+<script>
+    function addRow(label, value) {
+        var row = document.createElement('div');
+        row.className = 'frow';
+        var a = document.createElement('input');
+        a.type = 'text'; a.name = 'fieldLabel'; a.maxLength = 100; a.placeholder = 'Field name'; a.value = label;
+        var b = document.createElement('input');
+        b.type = 'text'; b.name = 'fieldValue'; b.maxLength = 1000; b.placeholder = 'Value'; b.value = value;
+        var r = document.createElement('button');
+        r.type = 'button'; r.className = 'btn btn-sm'; r.textContent = 'Remove';
+        r.onclick = function () { row.remove(); };
+        row.appendChild(a); row.appendChild(b); row.appendChild(r);
+        document.getElementById('fields').appendChild(row);
+        (label ? b : a).focus();
+    }
+
+    function docLines() {
+        return document.getElementById('documents').value.split('\n')
+            .map(function (l) { return l.trim(); })
+            .filter(function (l) { return l.length > 0; });
+    }
+
+    function syncChecks() {
+        var lines = docLines();
+        document.querySelectorAll('#docpick input').forEach(function (cb) {
+            cb.checked = lines.indexOf(cb.value) >= 0;
+        });
+    }
+
+    document.querySelectorAll('#docpick input').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+            var lines = docLines();
+            var i = lines.indexOf(cb.value);
+            if (cb.checked && i < 0) { lines.push(cb.value); }
+            if (!cb.checked && i >= 0) { lines.splice(i, 1); }
+            document.getElementById('documents').value = lines.join('\n');
+        });
+    });
+    document.getElementById('documents').addEventListener('input', syncChecks);
+    syncChecks();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+name: send-reminders
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake the app and send due reminders
+        run: |
+          curl -fsS --max-time 150 --retry 3 --retry-delay 20 -X POST \
+            "${{ secrets.APP_URL }}/internal/reminders/run" \
+            -H "X-Reminder-Token: ${{ secrets.REMINDER_TOKEN }}"

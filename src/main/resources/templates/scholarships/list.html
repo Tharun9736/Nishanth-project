@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scholarships - Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body th:classappend="${session.role == 'ADMIN'} ? 'theme-admin' : 'theme-user'">
+
+<div th:replace="~{fragments :: appbar}"></div>
+
+<main class="page">
+    <div class="page-head">
+        <h1>Scholarships</h1>
+        <form th:action="@{/scholarships}" method="get" class="searchbar">
+            <input type="search" name="q" th:value="${q}" placeholder="Search by name or type">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    <p class="empty" th:if="${#lists.isEmpty(items)}">No scholarships found.</p>
+
+    <div class="s-grid">
+        <a class="s-card" th:each="s : ${items}" th:href="@{/scholarships/{id}(id=${s.id})}">
+            <div class="s-top">
+                <span class="tag" th:if="${s.type != null}" th:text="${s.type}">Type</span>
+                <span class="deadline closed" th:if="${s.closed}">Closed</span>
+                <span class="deadline" th:if="${!s.closed and s.lastDate != null}"
+                      th:classappend="${s.daysLeft <= 14} ? 'soon' : 'ok'"
+                      th:text="${s.daysLeft == 0} ? 'Last day today' : ${s.daysLeft} + ' days left'">30 days left</span>
+            </div>
+            <h3 th:text="${s.name}">Name</h3>
+            <p class="muted" th:if="${s.lastDate != null}">Last date: <span th:text="${#temporals.format(s.lastDate, 'dd MMM yyyy')}">01 Jan 2027</span></p>
+            <p class="muted" th:if="${s.lastDate == null}">No last date announced</p>
+            <span class="more">View details &rarr;</span>
+        </a>
+    </div>
+</main>
+
+</body>
+</html>

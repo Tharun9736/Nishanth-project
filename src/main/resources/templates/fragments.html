@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header th:fragment="appbar" class="app-bar">
+    <a th:href="${session.role == 'ADMIN'} ? @{/admin} : @{/dashboard}" class="brand"><span class="logo-dot"></span>Scholarship Guide</a>
+    <nav class="app-nav" th:if="${session.role != 'ADMIN'}">
+        <a th:href="@{/dashboard}">Home</a>
+        <a th:href="@{/scholarships}">Scholarships</a>
+        <a th:href="@{/my-applications}">My applications</a>
+        <a th:href="@{/reminders}">Reminders</a>
+        <a th:href="@{/photo-resizer}">Photo resizer</a>
+    </nav>
+    <nav class="app-nav" th:if="${session.role == 'ADMIN'}">
+        <a th:href="@{/admin}" class="admin-link">Admin overview</a>
+        <a th:href="@{/admin/scholarships}">Manage scholarships</a>
+        <a th:href="@{/admin/applications}">Applications</a>
+    </nav>
+    <div class="app-right">
+        <div class="user-chip">
+            <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(session.userEmail, 0, 1))}">A</span>
+            <span class="user-mail" th:text="${session.userEmail}">user@example.com</span>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <input type="hidden" name="_csrf" th:value="${session.csrf}">
+            <button type="submit" class="btn">Logout</button>
+        </form>
+    </div>
+</header>
+
+<div th:fragment="adminnav(active)" class="subnav">
+    <a th:href="@{/admin}" th:classappend="${active == 'home'} ? 'on'">Overview</a>
+    <a th:href="@{/admin/scholarships}" th:classappend="${active == 'scholarships'} ? 'on'">Scholarships</a>
+    <a th:href="@{/admin/applications}" th:classappend="${active == 'applications'} ? 'on'">Applications</a>
+</div>
+
+</body>
+</html>

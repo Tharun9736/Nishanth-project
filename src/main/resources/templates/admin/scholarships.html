@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage scholarships - Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body th:classappend="${session.role == 'ADMIN'} ? 'theme-admin' : 'theme-user'">
+
+<div th:replace="~{fragments :: appbar}"></div>
+
+<main class="page">
+    <div class="page-head">
+        <h1>Manage scholarships</h1>
+        <a class="btn btn-primary" th:href="@{/admin/scholarships/new}">Add scholarship</a>
+    </div>
+    <div th:replace="~{fragments :: adminnav('scholarships')}"></div>
+
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <p class="empty" th:if="${#lists.isEmpty(items)}">No scholarships yet. Add the first one.</p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+        <table class="data">
+            <thead>
+            <tr><th>Name</th><th>Type</th><th>Last date</th><th>Visible</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${items}">
+                <td><b th:text="${s.name}">Name</b></td>
+                <td th:text="${s.type != null} ? ${s.type} : '-'">Type</td>
+                <td th:text="${s.lastDate != null} ? ${#temporals.format(s.lastDate, 'dd MMM yyyy')} : '-'">date</td>
+                <td><span class="status" th:classappend="${s.active} ? 'st-approved' : 'st-rejected'" th:text="${s.active} ? 'Yes' : 'Hidden'">Yes</span></td>
+                <td class="actions">
+                    <a class="btn btn-sm" th:href="@{/admin/scholarships/{id}/edit(id=${s.id})}">Edit</a>
+                    <form th:action="@{/admin/scholarships/{id}/toggle(id=${s.id})}" method="post">
+                        <input type="hidden" name="_csrf" th:value="${session.csrf}">
+                        <button type="submit" class="btn btn-sm" th:text="${s.active} ? 'Hide' : 'Show'">Hide</button>
+                    </form>
+                    <form th:action="@{/admin/scholarships/{id}/delete(id=${s.id})}" method="post"
+                          th:data-name="${s.name}" th:data-apps="${appCounts[s.id]}" onsubmit="return confirmDelete(this)">
+                        <input type="hidden" name="_csrf" th:value="${session.csrf}">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+    function confirmDelete(form) {
+        var name = form.dataset.name;
+        var apps = parseInt(form.dataset.apps || '0', 10);
+        var text = 'Delete "' + name + '"?';
+        if (apps > 0) {
+            text += '\n\n' + apps + ' application(s) for it will also be deleted. To keep them, press Cancel and use Hide instead.';
+        }
+        text += '\n\nThis cannot be undone.';
+        return confirm(text);
+    }
+</script>
+
+</body>
+</html>

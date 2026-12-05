@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Enter code - Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+
+<aside class="auth-side">
+    <a th:href="@{/}" class="brand"><span class="logo-dot"></span>Scholarship Guide</a>
+    <div class="auth-pitch">
+        <h1>Check your <span class="grad">inbox</span>.</h1>
+        <ul class="ticks">
+            <li>The code is valid for 10 minutes</li>
+            <li>It can be used only once</li>
+            <li>You get 5 tries before it locks</li>
+        </ul>
+    </div>
+    <small>A college project</small>
+</aside>
+
+<main class="auth-main">
+    <div class="auth-card">
+        <div class="dots"><span class="on"></span><span class="on"></span></div>
+        <p class="eyebrow">Step 2 of 2</p>
+        <h2>Enter your code</h2>
+        <p class="sub">We sent a 6 digit code to <b th:text="${email}"></b>.</p>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+        <form th:action="@{/verify}" method="post">
+            <input type="hidden" name="_csrf" th:value="${session.csrf}">
+            <label for="code">6 digit code</label>
+            <input id="code" name="code" class="code-input" type="text" inputmode="numeric" pattern="[0-9]{6}"
+                   maxlength="6" required autofocus autocomplete="one-time-code" placeholder="000000">
+            <button type="submit" class="btn btn-primary big full">Verify and continue</button>
+        </form>
+        <p class="back"><a th:href="@{/login}">Use a different email or send a new code</a></p>
+    </div>
+</main>
+
+</body>
+</html>

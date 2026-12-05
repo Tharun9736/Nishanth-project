@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My applications - Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body th:classappend="${session.role == 'ADMIN'} ? 'theme-admin' : 'theme-user'">
+
+<div th:replace="~{fragments :: appbar}"></div>
+
+<main class="page">
+    <div class="page-head">
+        <h1>My applications</h1>
+        <a class="btn btn-primary" th:href="@{/scholarships}">Browse scholarships</a>
+    </div>
+
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+
+    <p class="empty" th:if="${#lists.isEmpty(items)}">You have not applied for anything yet.</p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+        <table class="data">
+            <thead>
+            <tr><th>Scholarship</th><th>Applied on</th><th>Status</th><th>Result</th><th>Files</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${items}">
+                <td><a th:href="@{/scholarships/{id}(id=${a.scholarship.id})}" th:text="${a.scholarship.name}">Name</a></td>
+                <td th:text="${#temporals.format(a.appliedAt, 'dd MMM yyyy, HH:mm')}">01 Jan 2027</td>
+                <td><span class="status" th:classappend="'st-' + ${#strings.toLowerCase(a.status.name())}" th:text="${a.status}">PENDING</span></td>
+                <td>
+                    <span class="muted" th:if="${a.status.name() == 'PENDING'}">Under review</span>
+                    <b class="ok-text" th:if="${a.status.name() == 'APPROVED'}">Your application got approved.</b>
+                    <div th:if="${a.status.name() == 'REJECTED'}">
+                        <b class="bad-text">Rejected.</b> Reason: <span th:text="${a.statusNote != null} ? ${a.statusNote} : 'Not given'">reason</span><br>
+                        <a class="btn btn-sm btn-primary" th:href="@{/scholarships/{id}(id=${a.scholarship.id})}">Fix and resubmit</a>
+                    </div>
+                </td>
+                <td>
+                    <div th:each="f : ${filesByApp[a.id]}">
+                        <b th:if="${f.docLabel != null}" th:text="${f.docLabel} + ':'">Label:</b>
+                        <a th:href="@{/files/{id}(id=${f.id})}" th:text="${f.fileName}">file</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+</body>
+</html>

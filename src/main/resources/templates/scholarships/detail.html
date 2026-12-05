@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${s.name} + ' - Scholarship Guide'">Scholarship - Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body th:classappend="${session.role == 'ADMIN'} ? 'theme-admin' : 'theme-user'">
+
+<div th:replace="~{fragments :: appbar}"></div>
+
+<main class="page">
+    <p class="crumb"><a th:href="@{/scholarships}">&larr; All scholarships</a></p>
+
+    <div class="page-head">
+        <div>
+            <span class="tag" th:if="${s.type != null}" th:text="${s.type}">Type</span>
+            <h1 th:text="${s.name}">Name</h1>
+        </div>
+        <div>
+            <span class="deadline closed" th:if="${s.closed}">Closed</span>
+            <span class="deadline" th:if="${!s.closed and s.lastDate != null}"
+                  th:classappend="${s.daysLeft <= 14} ? 'soon' : 'ok'"
+                  th:text="${s.daysLeft == 0} ? 'Last day today' : ${s.daysLeft} + ' days left'">30 days left</span>
+        </div>
+    </div>
+
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${reminderError}" th:text="${reminderError}"></p>
+
+    <div class="detail">
+        <div class="stack">
+            <section class="panel">
+                <h2>Eligibility</h2>
+                <p class="prewrap" th:text="${s.eligibility != null} ? ${s.eligibility} : 'Not added yet.'">Text</p>
+            </section>
+            <section class="panel">
+                <h2>Documents required</h2>
+                <p class="prewrap" th:text="${s.documents != null} ? ${s.documents} : 'Not added yet.'">Text</p>
+            </section>
+            <section class="panel">
+                <h2>How to apply</h2>
+                <p class="prewrap" th:text="${s.howToApply != null} ? ${s.howToApply} : 'Not added yet.'">Text</p>
+            </section>
+            <section class="panel" th:if="${!#lists.isEmpty(s.fields)}">
+                <h2>More details</h2>
+                <dl class="facts more">
+                    <th:block th:each="f : ${s.fields}">
+                        <dt th:text="${f.label}">Label</dt>
+                        <dd class="prewrap" th:text="${f.value}">Value</dd>
+                    </th:block>
+                </dl>
+            </section>
+        </div>
+
+        <aside class="panel apply-box">
+            <div th:if="${session.role == 'ADMIN'}">
+                <h2>Admin view</h2>
+                <p class="muted">Admin accounts manage scholarships and cannot apply.</p>
+                <a class="btn full" th:href="@{/admin/scholarships/{id}/edit(id=${s.id})}">Edit this scholarship</a>
+            </div>
+            <div th:if="${session.role != 'ADMIN'}">
+            <h2>Apply here</h2>
+            <p class="muted" th:if="${s.lastDate != null}">Last date: <b th:text="${#temporals.format(s.lastDate, 'dd MMM yyyy')}">01 Jan 2027</b></p>
+
+            <div th:if="${applied}">
+                <p class="flash" th:if="${myApp.status.name() == 'PENDING'}">You have applied. Your application is under review.</p>
+                <p class="flash" th:if="${myApp.status.name() == 'APPROVED'}">Your application got approved.</p>
+                <p class="error" th:if="${rejected}">Your application was rejected.<br><b>Reason:</b> <span th:text="${myApp.statusNote != null} ? ${myApp.statusNote} : 'Not given'">reason</span><br>Fix it below and resubmit.</p>
+                <a class="btn full" th:if="${!rejected}" th:href="@{/my-applications}">See my applications</a>
+            </div>
+
+            <p class="error" th:if="${(!applied or rejected) and s.closed}">Applications for this scholarship are closed.</p>
+
+            <form th:if="${(!applied or rejected) and !s.closed}" enctype="multipart/form-data" method="post"
+                  th:action="${rejected} ? @{/applications/{aid}/resubmit(aid=${myApp.id})} : @{/scholarships/{id}/apply(id=${s.id})}">
+                <input type="hidden" name="_csrf" th:value="${session.csrf}">
+                <p class="error" th:if="${error}" th:text="${error}"></p>
+                <label for="fullName">Full name</label>
+                <input id="fullName" name="fullName" type="text" maxlength="120" required th:value="${fullName}">
+                <label for="phone">Mobile number (optional)</label>
+                <input id="phone" name="phone" type="text" inputmode="numeric" maxlength="10" th:value="${phone}">
+                <label for="note">Note for the admin (optional)</label>
+                <textarea id="note" name="note" rows="3" maxlength="1000" th:text="${note}"></textarea>
+                <h3 class="upload-title">Upload your documents</h3>
+                <div class="docslot" th:each="d, st : ${slots}">
+                    <label th:for="'file' + ${st.index}"><span th:text="${d}">Document</span> <span class="req">*</span></label>
+                    <input th:id="'file' + ${st.index}" name="files" type="file" required class="file-input"
+                           accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+                </div>
+                <p class="muted small">JPG, PNG or PDF, 1 MB each. Too big? Shrink it with the <a th:href="@{/photo-resizer}" target="_blank">Photo resizer</a>.</p>
+                <button type="submit" class="btn btn-primary big full" th:text="${rejected} ? 'Resubmit application' : 'Submit application'">Submit application</button>
+            </form>
+
+            <div class="remind" th:if="${!s.closed and s.lastDate != null}">
+                <h3>Deadline reminder</h3>
+                <p class="muted" th:if="${!reminded}">Get an email 7, 3 and 1 day before the last date.</p>
+                <p class="muted" th:if="${reminded}">Reminder is on. We will email you before the last date.</p>
+                <form th:action="@{/scholarships/{id}/remind(id=${s.id})}" method="post">
+                    <input type="hidden" name="_csrf" th:value="${session.csrf}">
+                    <button type="submit" class="btn full" th:text="${reminded} ? 'Turn off reminder' : 'Remind me by email'">Remind me by email</button>
+                </form>
+            </div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Photo resizer - Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body th:classappend="${session.role == 'ADMIN'} ? 'theme-admin' : 'theme-user'">
+
+<div th:replace="~{fragments :: appbar}"></div>
+
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Photo resizer</h1>
+            <p class="muted">Get a JPG at the exact file size a scholarship portal asks for. Your photo is not saved on our server.</p>
+        </div>
+    </div>
+
+    <div class="photo-grid">
+        <form class="panel" th:action="@{/photo-resizer}" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf" th:value="${session.csrf}">
+            <p class="error" th:if="${error}" th:text="${error}"></p>
+
+            <label for="file">Photo (JPG, PNG, GIF or BMP, up to 5 MB)</label>
+            <input id="file" name="file" type="file" accept="image/*" required class="file-input">
+
+            <label for="maxKb">Maximum size in KB</label>
+            <input id="maxKb" name="maxKb" type="number" min="5" max="500" required th:value="${maxKb}">
+            <div class="chips">
+                <button type="button" class="chip" onclick="document.getElementById('maxKb').value=20">20 KB</button>
+                <button type="button" class="chip" onclick="document.getElementById('maxKb').value=50">50 KB</button>
+                <button type="button" class="chip" onclick="document.getElementById('maxKb').value=100">100 KB</button>
+                <button type="button" class="chip" onclick="document.getElementById('maxKb').value=200">200 KB</button>
+            </div>
+
+            <div class="two-col">
+                <div>
+                    <label for="width">Width in pixels (optional)</label>
+                    <input id="width" name="width" type="number" min="50" max="4000" th:value="${width}">
+                </div>
+                <div>
+                    <label for="height">Height in pixels (optional)</label>
+                    <input id="height" name="height" type="number" min="50" max="4000" th:value="${height}">
+                </div>
+            </div>
+            <p class="muted small">Leave width and height empty to keep the photo's shape. If you fill them in, the photo is cropped to fit that exact size.</p>
+
+            <button type="submit" class="btn btn-primary big full">Resize photo</button>
+        </form>
+
+        <section class="panel result" th:if="${dataUri}">
+            <h2>Your photo is ready</h2>
+            <img class="preview" th:src="${dataUri}" alt="Resized photo preview">
+            <ul class="facts-list">
+                <li>File size: <b th:text="${sizeKb} + ' KB'">48.2 KB</b></li>
+                <li>Dimensions: <b th:text="${outWidth} + ' x ' + ${outHeight} + ' px'">200 x 230 px</b></li>
+                <li>JPEG quality used: <b th:text="${quality} + '%'">80%</b></li>
+            </ul>
+            <a class="btn btn-primary big full" th:href="${dataUri}" th:attr="download=${downloadName}">Download JPG</a>
+        </section>
+
+        <section class="panel tips" th:unless="${dataUri}">
+            <h2>Tips</h2>
+            <ul class="facts-list">
+                <li>Check the portal for the exact KB limit and picture size before you upload.</li>
+                <li>Plain, well lit photos compress better and stay sharper.</li>
+                <li>Use the same tool for your signature if the portal asks for one.</li>
+            </ul>
+        </section>
+    </div>
+</main>
+
+</body>
+</html>

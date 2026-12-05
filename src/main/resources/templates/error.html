@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+
+<aside class="auth-side">
+    <a th:href="@{/}" class="brand"><span class="logo-dot"></span>Scholarship Guide</a>
+    <div class="auth-pitch">
+        <h1 th:if="${status == 403}">You can't do <span class="grad">that</span>.</h1>
+        <h1 th:if="${status == 404}">Page <span class="grad">not found</span>.</h1>
+        <h1 th:if="${status != 403 and status != 404}">Something went <span class="grad">wrong</span>.</h1>
+    </div>
+    <small>A college project</small>
+</aside>
+
+<main class="auth-main">
+    <div class="auth-card">
+        <p class="eyebrow" th:text="'Error ' + ${status}">Error</p>
+        <h2 th:if="${status == 403}">Please log in again</h2>
+        <h2 th:if="${status == 404}">We could not find that page</h2>
+        <h2 th:if="${status != 403 and status != 404}">Please try again</h2>
+        <p class="sub" th:if="${status == 403}">Your session may have expired, for example after the app restarted, or this page is not for your account.</p>
+        <p class="sub" th:if="${status == 404}">The link may be old, or the scholarship may have been removed.</p>
+        <p class="sub" th:if="${status != 403 and status != 404}">Go back to the home page and try again.</p>
+        <p><a class="btn btn-primary big full" th:href="@{/login}">Log in</a></p>
+        <p class="back"><a th:href="@{/}">&larr; Back to home</a></p>
+    </div>
+</main>
+
+</body>
+</html>

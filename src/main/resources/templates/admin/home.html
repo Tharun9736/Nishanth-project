@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin - Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body th:classappend="${session.role == 'ADMIN'} ? 'theme-admin' : 'theme-user'">
+
+<div th:replace="~{fragments :: appbar}"></div>
+
+<main class="page">
+    <div class="page-head">
+        <h1>Admin overview</h1>
+        <a class="btn btn-primary" th:href="@{/admin/scholarships/new}">Add scholarship</a>
+    </div>
+    <div th:replace="~{fragments :: adminnav('home')}"></div>
+
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+
+    <div class="stats">
+        <a class="stat" th:href="@{/admin/applications}"><span class="stat-num" th:text="${applicationCount}">0</span><span>Total applications</span></a>
+        <a class="stat" th:href="@{/admin/applications(status='PENDING')}"><span class="stat-num" th:text="${pendingCount}">0</span><span>Pending</span></a>
+        <a class="stat" th:href="@{/admin/applications(status='APPROVED')}"><span class="stat-num" th:text="${approvedCount}">0</span><span>Approved</span></a>
+        <a class="stat" th:href="@{/admin/applications(status='REJECTED')}"><span class="stat-num" th:text="${rejectedCount}">0</span><span>Rejected</span></a>
+        <a class="stat" th:href="@{/admin/scholarships}"><span class="stat-num" th:text="${activeCount} + ' / ' + ${scholarshipCount}">0</span><span>Scholarships visible</span></a>
+    </div>
+
+    <section class="panel run-box">
+        <div>
+            <h2>Deadline reminders</h2>
+            <p class="muted">Emails go out automatically every day at 9 AM. Use this button to send the due reminders right now.</p>
+        </div>
+        <form th:action="@{/admin/reminders/run}" method="post">
+            <input type="hidden" name="_csrf" th:value="${session.csrf}">
+            <button type="submit" class="btn btn-primary">Send reminders now</button>
+        </form>
+    </section>
+
+    <div class="page-head spaced">
+        <h2>Latest applications</h2>
+        <a class="btn" th:href="@{/admin/applications}">View all</a>
+    </div>
+
+    <p class="empty" th:if="${#lists.isEmpty(recent)}">No applications yet.</p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(recent)}">
+        <table class="data">
+            <thead>
+            <tr><th>Applicant</th><th>Scholarship</th><th>Applied on</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${recent}">
+                <td><b th:text="${a.fullName}">Name</b><br><span class="muted" th:text="${a.userEmail}">email</span></td>
+                <td th:text="${a.scholarship.name}">Scholarship</td>
+                <td th:text="${#temporals.format(a.appliedAt, 'dd MMM yyyy, HH:mm')}">date</td>
+                <td><span class="status" th:classappend="'st-' + ${#strings.toLowerCase(a.status.name())}" th:text="${a.status}">PENDING</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+</body>
+</html>

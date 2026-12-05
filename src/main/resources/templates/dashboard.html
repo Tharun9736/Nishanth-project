@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard - Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body th:classappend="${session.role == 'ADMIN'} ? 'theme-admin' : 'theme-user'">
+
+<div th:replace="~{fragments :: appbar}"></div>
+
+<main class="dash">
+    <section class="welcome">
+        <div>
+            <p class="eyebrow light">Dashboard</p>
+            <h1>Welcome, <span th:text="${#strings.capitalize(#strings.substringBefore(email, '@'))}">there</span></h1>
+            <p>Everything you need to apply for scholarships on time, in one place.</p>
+        </div>
+    </section>
+
+    <div class="stats">
+        <a class="stat" th:href="@{/scholarships}"><span class="stat-num" th:text="${openCount}">0</span><span>Open scholarships</span></a>
+        <a class="stat" th:href="@{/my-applications}"><span class="stat-num" th:text="${myCount}">0</span><span>My applications</span></a>
+        <a class="stat" th:href="@{/reminders}"><span class="stat-num" th:text="${reminderCount}">0</span><span>Reminders set</span></a>
+    </div>
+
+    <div class="dash-grid">
+        <section class="panel">
+            <h2>Closing soon</h2>
+            <p class="muted" th:if="${#lists.isEmpty(closing)}">No scholarships with a deadline right now.</p>
+            <ul class="closing" th:unless="${#lists.isEmpty(closing)}">
+                <li th:each="s : ${closing}">
+                    <a th:href="@{/scholarships/{id}(id=${s.id})}" th:text="${s.name}">Name</a>
+                    <span class="deadline" th:classappend="${s.daysLeft <= 14} ? 'soon' : 'ok'"
+                          th:text="${s.daysLeft == 0} ? 'Last day today' : ${s.daysLeft} + ' days left'">30 days left</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="panel">
+            <h2>Your account</h2>
+            <dl class="facts">
+                <dt>Email</dt>
+                <dd th:text="${email}">user@example.com</dd>
+                <dt>Login method</dt>
+                <dd>One time code by email</dd>
+                <dt>Reminders</dt>
+                <dd>Sent to this email address</dd>
+            </dl>
+        </section>
+    </div>
+
+    <h2 class="block-title">What you can do</h2>
+    <div class="modules">
+        <a class="module link" th:href="@{/scholarships}">
+            <div class="icon">
+                <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/></svg>
+            </div>
+            <h3>Scholarships</h3>
+            <p>Browse, check eligibility and documents, open the official link and apply.</p>
+            <span class="tag ready">Open</span>
+        </a>
+        <a class="module link" th:href="@{/my-applications}">
+            <div class="icon">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+            </div>
+            <h3>My applications</h3>
+            <p>See everything you applied for and its current status.</p>
+            <span class="tag ready">Open</span>
+        </a>
+        <a class="module link" th:href="@{/photo-resizer}">
+            <div class="icon">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <h3>Photo resizer</h3>
+            <p>Upload a photo and get a JPG at the file size the portal asks for.</p>
+            <span class="tag ready">Open</span>
+        </a>
+        <a class="module link" th:href="@{/reminders}">
+            <div class="icon">
+                <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <h3>Deadline reminders</h3>
+            <p>Save a scholarship and get an email before its last date.</p>
+            <span class="tag ready">Open</span>
+        </a>
+    </div>
+</main>
+
+</body>
+</html>

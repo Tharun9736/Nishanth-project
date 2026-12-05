@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login - Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="auth-page">
+
+<aside class="auth-side">
+    <a th:href="@{/}" class="brand"><span class="logo-dot"></span>Scholarship Guide</a>
+    <div class="auth-pitch">
+        <h1>Welcome. Let's find your <span class="grad">scholarship</span>.</h1>
+        <ul class="ticks">
+            <li>No password to remember</li>
+            <li>Eligibility, documents and official links in one place</li>
+            <li>Email reminders before the last date</li>
+        </ul>
+    </div>
+    <small>A college project</small>
+</aside>
+
+<main class="auth-main">
+    <div class="auth-card">
+        <div class="dots"><span class="on"></span><span></span></div>
+        <p class="eyebrow">Step 1 of 2</p>
+        <h2>Log in with your email</h2>
+        <p class="sub">We will send a 6 digit code to your email.</p>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+        <form th:action="@{/login}" method="post">
+            <input type="hidden" name="_csrf" th:value="${session.csrf}">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" required autofocus placeholder="you@example.com">
+            <button type="submit" class="btn btn-primary big full">Send code</button>
+        </form>
+        <p class="back"><a th:href="@{/}">&larr; Back to home</a></p>
+    </div>
+</main>
+
+</body>
+</html>

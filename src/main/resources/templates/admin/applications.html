@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Applications - Scholarship Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body th:classappend="${session.role == 'ADMIN'} ? 'theme-admin' : 'theme-user'">
+
+<div th:replace="~{fragments :: appbar}"></div>
+
+<main class="page">
+    <div class="page-head">
+        <h1>Applications</h1>
+    </div>
+    <div th:replace="~{fragments :: adminnav('applications')}"></div>
+
+    <div class="filters">
+        <a th:href="@{/admin/applications}" th:classappend="${filter == null} ? 'on'">All</a>
+        <a th:each="st : ${statuses}" th:href="@{/admin/applications(status=${st})}"
+           th:classappend="${filter == st} ? 'on'" th:text="${st}">PENDING</a>
+    </div>
+
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="empty" th:if="${#lists.isEmpty(items)}">No applications here.</p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(items)}">
+        <table class="data">
+            <thead>
+            <tr><th>Applicant</th><th>Scholarship</th><th>Details and documents</th><th>Applied on</th><th>Decision</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${items}">
+                <td><b th:text="${a.fullName}">Name</b><br><span class="muted" th:text="${a.userEmail}">email</span></td>
+                <td th:text="${a.scholarship.name}">Scholarship</td>
+                <td>
+                    <span th:if="${a.phone != null}">Mobile: <span th:text="${a.phone}">phone</span><br></span>
+                    <span class="muted prewrap" th:if="${a.note != null}" th:text="${a.note}">note</span>
+                    <div class="filelist">
+                        <div th:each="f : ${filesByApp[a.id]}">
+                            <b th:if="${f.docLabel != null}" th:text="${f.docLabel} + ':'">Label:</b>
+                            <a th:href="@{/files/{id}(id=${f.id})}" th:text="${f.fileName}">file</a>
+                        </div>
+                        <span class="muted" th:if="${filesByApp[a.id] == null}">No files</span>
+                    </div>
+                </td>
+                <td th:text="${#temporals.format(a.appliedAt, 'dd MMM yyyy, HH:mm')}">date</td>
+                <td>
+                    <form class="status-form stack-form" th:action="@{/admin/applications/{id}/status(id=${a.id})}" method="post" onsubmit="return checkReason(this)">
+                        <input type="hidden" name="_csrf" th:value="${session.csrf}">
+                        <input type="hidden" name="filter" th:if="${filter != null}" th:value="${filter}">
+                        <select name="status">
+                            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}" th:selected="${st == a.status}">PENDING</option>
+                        </select>
+                        <input type="text" name="reason" maxlength="1000" placeholder="Reason (required to reject)" th:value="${a.statusNote}">
+                        <button type="submit" class="btn btn-sm">Update</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+    function checkReason(form) {
+        if (form.status.value === 'REJECTED' && form.reason.value.trim() === '') {
+            alert('Please give a reason for rejecting this application.');
+            form.reason.focus();
+            return false;
+        }
+        return true;
+    }
+</script>
+
+</body>
+</html>
