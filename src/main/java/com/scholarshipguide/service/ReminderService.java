@@ -61,7 +61,7 @@ public class ReminderService {
                 continue;
             }
             try {
-                mail.sendReminder(sub.getUserEmail(), s.getName(), s.getLastDate(), daysLeft);
+                mail.sendReminder(sub.getUserEmail(), s.getName(), s.getId(), s.getLastDate(), daysLeft);
                 logs.save(new ReminderLog(sub.getUserEmail(), s.getId(), bucket));
                 sent++;
             } catch (Exception e) {

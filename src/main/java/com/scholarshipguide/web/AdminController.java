@@ -202,7 +202,8 @@ public class AdminController {
         applications.save(a);
         if (changed && status != ApplicationStatus.PENDING) {
             try {
-                mail.sendStatus(a.getUserEmail(), a.getScholarship().getName(), status == ApplicationStatus.APPROVED, why);
+                mail.sendStatus(a.getUserEmail(), a.getScholarship().getName(), a.getScholarship().getId(),
+                        status == ApplicationStatus.APPROVED, why);
             } catch (Exception e) {
                 flash.addFlashAttribute("message", "Status updated, but the email could not be sent.");
                 return back;
